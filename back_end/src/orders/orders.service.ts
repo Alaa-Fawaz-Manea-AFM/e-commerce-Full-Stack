@@ -5,8 +5,8 @@ import {
 } from '@nestjs/common';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { OrderStatus, PaymentMethod } from '@prisma/client';
-import { PrismaService } from 'src/prisma.service';
-import sendResponsive from 'src/utils/sendResponsive';
+import { PrismaService } from '../prisma.service';
+import sendResponsive from '../utils/sendResponsive';
 
 @Injectable()
 export class OrdersService {

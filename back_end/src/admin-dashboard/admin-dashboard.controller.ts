@@ -3,8 +3,8 @@ import { AdminDashboardService } from './admin-dashboard.service';
 import { Controller, Get, Param, Query } from '@nestjs/common';
 import QueryPageDto from '../validators/queryPageDto';
 import ParamsDto from '../validators/params.dto';
-import RolesDecorator from 'src/decorator/roles.decorator';
-import { ADMIN } from 'src/utils/constant';
+import RolesDecorator from '../decorator/roles.decorator';
+import { ADMIN } from '../utils/constant';
 
 @Controller('admin-dashboard')
 export class AdminDashboardController {
