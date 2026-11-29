@@ -1,25 +1,28 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect } from "react";
 import { IoMdClose } from "react-icons/io";
 import { CiSearch } from "react-icons/ci";
 import { ICategory } from "@/types";
 import { useUserContext } from "@/context/MyState";
-import AxiosClient from "@/lib/axios-client";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { DataActions } from "@/actions/dataActions";
 
 const Filter = () => {
   const { category, setCategory } = useUserContext();
+
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const [search, setSearch] = useState(searchParams.get("search") || "");
+
   const [selectedCategory, setSelectedCategory] = useState(
     searchParams.get("categoryId") || "",
   );
 
   const MAX_PRICE = 10000;
+
   const [minPrice, setMinPrice] = useState(
     Number(searchParams.get("minPrice")) || 0,
   );
@@ -27,16 +30,24 @@ const Filter = () => {
   const [maxPrice, setMaxPrice] = useState(
     Number(searchParams.get("maxPrice")) || MAX_PRICE,
   );
+
   const isValidValue =
     !search && !selectedCategory && minPrice === 0 && maxPrice === MAX_PRICE;
 
   const updateFilters = (updates: Record<string, string>) => {
     const params = new URLSearchParams(searchParams.toString());
+
     Object.entries(updates).forEach(([key, value]) => {
-      if (value) params.set(key, value);
-      else params.delete(key);
+      if (value) {
+        params.set(key, value);
+      } else {
+        params.delete(key);
+      }
     });
-    router.push(`${pathname}?${params.toString()}`);
+
+    const query = params.toString();
+
+    router.push(query ? `${pathname}?${query}` : pathname);
   };
 
   const handleApplyFilters = (e: React.FormEvent) => {
@@ -47,37 +58,70 @@ const Filter = () => {
     updateFilters({
       search: search.trim(),
       categoryId: selectedCategory,
-      minPrice: String(minPrice),
-      maxPrice: String(maxPrice),
+      minPrice: minPrice === 0 ? "" : String(minPrice),
+      maxPrice: maxPrice === MAX_PRICE ? "" : String(maxPrice),
     });
   };
 
   const handleClearSearch = () => {
     setSearch("");
+
     const params = new URLSearchParams(searchParams.toString());
     params.delete("search");
-    router.push(`${pathname}?${params.toString()}`);
+
+    const query = params.toString();
+
+    router.replace(query ? `${pathname}?${query}` : pathname);
   };
+
   const resetAllFilters = () => {
     if (isValidValue) return;
+
     setSearch("");
     setSelectedCategory("");
     setMinPrice(0);
     setMaxPrice(MAX_PRICE);
-    router.push(pathname);
+
+    router.replace(pathname);
   };
+
+  useEffect(() => {
+    if (search.trim() !== "") return;
+
+    if (!searchParams.has("search")) return;
+
+    const params = new URLSearchParams(searchParams.toString());
+
+    params.delete("search");
+
+    const query = params.toString();
+
+    router.replace(query ? `${pathname}?${query}` : pathname);
+  }, [search, searchParams, pathname, router]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSearch(searchParams.get("search") || "");
+    setSelectedCategory(searchParams.get("categoryId") || "");
+    setMinPrice(Number(searchParams.get("minPrice")) || 0);
+    setMaxPrice(Number(searchParams.get("maxPrice")) || MAX_PRICE);
+  }, [searchParams]);
 
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const { data } = await AxiosClient.get("categories");
-        setCategory(data?.data || []);
+        const result = await DataActions("get", "categories");
+
+        if (!result.success) return;
+
+        setCategory(result.data?.data || []);
       } catch {
         setCategory([]);
       }
     };
 
     if (category.length > 0) return;
+
     fetchUser();
   }, []);
 
@@ -86,6 +130,7 @@ const Filter = () => {
       <form onSubmit={handleApplyFilters}>
         <div className="border border-custom-green text-custom-green w-full p-2.5 rounded-xl font-medium bg-primary dark:bg-transparent items-center flex transition-all focus-within:ring-2 focus-within:ring-custom-green">
           <CiSearch size={28} className="text-gray-400" />
+
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -93,6 +138,7 @@ const Filter = () => {
             type="text"
             className="w-full outline-none border-none p-2 font-medium bg-transparent text-black dark:text-white"
           />
+
           {search && (
             <button
               type="button"
@@ -112,8 +158,7 @@ const Filter = () => {
             <select
               value={selectedCategory}
               onChange={(e) => {
-                const val = e.target.value;
-                setSelectedCategory(val);
+                setSelectedCategory(e.target.value);
               }}
               className="border border-custom-green dark:border-custom-gray dark:bg-custom-gray px-4 py-3.5 w-full rounded-xl outline-0 text-sm font-medium cursor-pointer bg-transparent text-black dark:text-white"
             >
@@ -123,6 +168,7 @@ const Filter = () => {
               >
                 All Categories
               </option>
+
               {category?.map((cate: ICategory) => (
                 <option
                   key={cate.id}
@@ -159,7 +205,9 @@ const Filter = () => {
                     setMinPrice(Math.min(Number(e.target.value), maxPrice - 1))
                   }
                   className="absolute w-full h-1 bg-transparent appearance-none pointer-events-none cursor-pointer outline-none left-0 top-0 accent-custom-green"
-                  style={{ zIndex: minPrice > MAX_PRICE / 2 ? 5 : 3 }}
+                  style={{
+                    zIndex: minPrice > MAX_PRICE / 2 ? 5 : 3,
+                  }}
                 />
 
                 <input
@@ -182,7 +230,9 @@ const Filter = () => {
             disabled={isValidValue}
             type="button"
             onClick={resetAllFilters}
-            className={`${isValidValue ? "cursor-not-allowed opacity-50" : "cursor-pointer"} text-sm font-bold text-gray-400 hover:text-red-500 transition-colors px-4 py-3 rounded-xl`}
+            className={`${
+              isValidValue ? "cursor-not-allowed opacity-50" : "cursor-pointer"
+            } text-sm font-bold text-gray-400 hover:text-red-500 transition-colors px-4 py-3 rounded-xl`}
           >
             Reset Filters
           </button>
@@ -190,7 +240,9 @@ const Filter = () => {
           <button
             disabled={isValidValue}
             type="submit"
-            className={`${isValidValue ? "cursor-not-allowed opacity-50" : "cursor-pointer"} bg-custom-green hover:bg-custom-green/90 text-white font-bold px-8 py-3 rounded-xl text-sm transition-all shadow-md active:scale-95`}
+            className={`${
+              isValidValue ? "cursor-not-allowed opacity-50" : "cursor-pointer"
+            } bg-custom-green hover:bg-custom-green/90 text-white font-bold px-8 py-3 rounded-xl text-sm transition-all shadow-md active:scale-95`}
           >
             Apply Search
           </button>

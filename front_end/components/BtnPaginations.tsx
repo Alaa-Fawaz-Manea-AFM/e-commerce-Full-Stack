@@ -17,7 +17,7 @@ const BtnPaginations = ({
   minPrice,
   maxPrice,
 }: IPagination) => {
-  if (totalPage === 0) return null;
+  if (totalPage <= 1) return null;
   const currentPage = Math.max(1, Math.min(page, totalPage));
 
   const getPaginationRange = () => {

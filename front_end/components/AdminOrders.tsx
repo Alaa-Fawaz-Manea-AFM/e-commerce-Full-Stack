@@ -1,10 +1,30 @@
-import { adminTabPanelOrder, orderObj } from "@/constant/Constant";
-import Image from "next/image";
+"use client";
+import { adminTabPanelOrder } from "@/constant/Constant";
 import BtnPaginations from "./BtnPaginations";
+import { useUserContextAdmin } from "@/context/AdminMyState";
+import { useEffect } from "react";
+import { ISearchParams } from "@/types";
+import { DataActions } from "@/actions/dataActions";
+import { formatDate } from "@/constant/api";
 
-const AdminOrders = () => {
-  const orders = orderObj;
+const AdminOrders = ({ page = 1 }: ISearchParams) => {
+  const { orders, setOrders } = useUserContextAdmin();
 
+  useEffect(() => {
+    const fetchUser = async () => {
+      if (orders?.meta?.page === page) return;
+
+      const result = await DataActions(
+        "get",
+        `admin-dashboard/orders?page=${page}`,
+      );
+      if (!result.success) return;
+
+      setOrders(result?.data);
+    };
+
+    fetchUser();
+  }, [page]);
   return (
     <div className="w-[95%] md:w-[90%] mx-auto mt-6">
       <div className="w-full overflow-x-auto rounded-2xl border border-custom-green dark:border-zinc-800 shadow-xl">
@@ -24,70 +44,46 @@ const AdminOrders = () => {
           </thead>
 
           <tbody className="">
-            {orders && orders.length > 0 ? (
-              orders.map((order, i) => {
-                const {
-                  PaymentId,
-                  Img,
-                  Title,
-                  Price,
-                  Category,
-                  Name,
-                  Address,
-                  Pincode,
-                  PhoneNumber,
-                  Email,
-                  Date,
-                } = order;
+            {orders && orders?.orders?.length > 0 ? (
+              orders?.orders?.map((order, i) => {
+                const { createdAt, user, totalPrice, paymentMethod, status } =
+                  order;
 
                 return (
-                  <tr key={i} className="transition-colors duration-150">
+                  <tr
+                    key={i}
+                    className="transition-colors duration-150 border-b border-zinc-100 dark:border-zinc-800/50"
+                  >
                     <td className="px-6 py-4 font-semibold text-zinc-900 dark:text-zinc-300 whitespace-nowrap">
-                      {PaymentId}
+                      {i + 1}
                     </td>
 
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="relative w-12 h-12 rounded-xl overflow-hidden border border-custom-green">
-                        <Image
-                          fill
-                          src={Img?.src || "/placeholder-product.png"}
-                          alt={Title || "product"}
-                          className="object-cover"
-                          unoptimized
-                        />
-                      </div>
-                    </td>
-
-                    <td className="px-6 py-4 font-medium text-zinc-900 dark:text-white max-w-46 truncate">
-                      {Title}
+                    <td className="px-6 py-4 font-medium text-zinc-800 dark:text-zinc-200 whitespace-nowrap">
+                      {user?.name || "Guest"}
                     </td>
 
                     <td className="px-6 py-4 font-bold text-custom-green whitespace-nowrap">
-                      ${Price}
+                      ${totalPrice}
                     </td>
 
-                    <td className="px-6 py-4 max-w-32 truncate">{Category}</td>
-
-                    <td className="px-6 py-4 font-medium text-zinc-800 dark:text-zinc-200 whitespace-nowrap">
-                      {Name}
-                    </td>
-
-                    <td className="px-6 py-4 max-w-38 truncate">{Address}</td>
-
-                    <td className="px-6 py-4 whitespace-nowrap text-zinc-400">
-                      {Pincode}
+                    <td className="px-6 py-4 whitespace-nowrap font-medium">
+                      {paymentMethod}
                     </td>
 
                     <td className="px-6 py-4 whitespace-nowrap">
-                      {PhoneNumber}
-                    </td>
-
-                    <td className="px-6 py-4 max-w-46 truncate text-zinc-400 dark:text-zinc-500">
-                      {Email}
+                      <span
+                        className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
+                          status === "completed" || status === "delivered"
+                            ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
+                            : "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
+                        }`}
+                      >
+                        {status}
+                      </span>
                     </td>
 
                     <td className="px-6 py-4 whitespace-nowrap text-zinc-400 dark:text-zinc-500">
-                      {Date}
+                      {formatDate(createdAt)}
                     </td>
                   </tr>
                 );
@@ -106,7 +102,10 @@ const AdminOrders = () => {
         </table>
       </div>
       <div className="mt-2">
-        <BtnPaginations totalPage={1} page={1} />
+        <BtnPaginations
+          totalPage={orders?.meta?.totalPages || 0}
+          page={orders?.meta?.page || page}
+        />
       </div>
     </div>
   );

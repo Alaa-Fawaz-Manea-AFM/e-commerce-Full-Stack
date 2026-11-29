@@ -17,13 +17,13 @@ const CompCreateAndUpdateCategory = ({
   const [formTitle, setFormTitle] = useState<"Add" | "Update">("Add");
 
   const handleDelete = async (id: string) => {
-    const data = await DataActions(
+    const result = await DataActions(
       "delete",
       `categories/${id}`,
       undefined,
       null,
     );
-    if (!data.success) return toast.error(data.message);
+    if (!result.success) return toast.error(result.message);
     setCategories(categories.filter((c) => c.id !== id));
     toast.success("Deleted successfully");
   };

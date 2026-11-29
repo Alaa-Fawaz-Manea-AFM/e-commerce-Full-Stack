@@ -113,6 +113,10 @@ export class ProductService {
           ...(userId && {
             cart: {
               where: { userId },
+              select: {
+                id: true,
+              },
+              take: 1,
             },
           }),
         },

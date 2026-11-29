@@ -5,7 +5,6 @@ import {
 } from "@/types";
 import { toast } from "react-toastify";
 import { SetStateAction } from "react";
-import AxiosClient from "../lib/axios-client";
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import axios from "axios";
 import { DataActions } from "@/actions/dataActions";
@@ -30,89 +29,77 @@ export const addProduct = async (
   setProducts: React.Dispatch<SetStateAction<IAdminDashboard>>,
   setAdminCounts: React.Dispatch<SetStateAction<IAdminDashboardCounts | null>>,
 ) => {
-  if (
-    !productObj.title ||
-    !productObj.price ||
-    !productObj.star ||
-    images.length === 0 ||
-    !productObj.category?.id ||
-    !productObj.desc
-  )
-    return toast.error("Please fill all fields");
+  setDisableBtn(true);
+  const imgFormData = new FormData();
+  imgFormData.append("folderName", "products");
 
-  try {
-    setDisableBtn(true);
+  const newImages = images.filter(
+    (image): image is File => image instanceof File,
+  );
 
-    const imgFormData = new FormData();
-    imgFormData.append("folderName", "products");
-
-    if (images[0]) {
-      imgFormData.append("coverFileName", images[0]?.name);
-    }
-
-    images.forEach((file) => {
-      imgFormData.append("file", file);
-    });
-
-    const uploadRes = await axios.post("/api/fileupload", imgFormData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    });
-
-    if (uploadRes.status !== 200 || !uploadRes.data.images) {
-      throw new Error(
-        uploadRes.data?.msg || "Failed to upload images to Cloudinary",
-      );
-    }
-    const finalImages = uploadRes.data.images.map(
-      (img: { url: string }) => img.url,
-    );
-
-    const imageCover = finalImages.splice(0, 1)?.[0];
-
-    const finalProductObj = {
-      ...productObj,
-      categoryId: productObj.category.id,
-
-      imageCover: imageCover,
-      images: finalImages,
-    };
-
-    const { data } = await AxiosClient.post("products", finalProductObj);
-
-    setProducts((pre: IAdminDashboard) => {
-      if (!pre || !pre.products) {
-        return {
-          ...pre,
-          products: [data?.data],
-        };
-      }
-
-      return {
-        ...pre,
-        products: [data?.data, ...(pre.products || [])].slice(0, 10),
-      };
-    });
-    setAdminCounts((pre) => {
-      if (!pre) return pre;
-
-      return {
-        ...pre,
-        productCounts: pre.productCounts + 1,
-      };
-    });
-    toast.success("Product added successfully");
-    router.push("/admin");
-  } catch (error) {
-    if (axios.isAxiosError(error)) {
-      toast.error(error.response?.data?.message || "Oops, Please try again");
-    } else {
-      toast.error("Oops, Please try again");
-    }
-  } finally {
-    setDisableBtn(false);
+  if (newImages[0]) {
+    imgFormData.append("coverFileName", newImages[0].name);
   }
+
+  newImages.forEach((file) => {
+    imgFormData.append("file", file);
+  });
+
+  const uploadRes = await axios.post("/api/fileupload", imgFormData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+
+  if (uploadRes.status !== 200 || !uploadRes.data.images) {
+    throw new Error(uploadRes.data?.msg || "Failed to upload images");
+  }
+
+  const finalImages: string[] = uploadRes.data.images.map(
+    (img: { url: string }) => img.url,
+  );
+
+  const imageCover = finalImages.shift();
+
+  if (!imageCover) {
+    throw new Error("Cover image upload failed");
+  }
+
+  const finalProductObj = {
+    ...productObj,
+    categoryId: productObj?.category?.id,
+    imageCover,
+    images: finalImages,
+  };
+  const result = await DataActions(
+    "post",
+    "products",
+    undefined,
+    finalProductObj,
+  );
+  if (!result.success) {
+    toast.error(result.message);
+    setDisableBtn(false);
+    return;
+  }
+
+  setProducts((pre) => ({
+    ...pre,
+    products: [result.data, ...(pre?.products || [])].slice(0, 10),
+  }));
+
+  setAdminCounts((pre) => {
+    if (!pre) return pre;
+
+    return {
+      ...pre,
+      productCounts: pre.productCounts + 1,
+    };
+  });
+
+  toast.success(result.message);
+  router.push("/admin");
+  setDisableBtn(false);
 };
 
 export const updateProduct = async (
@@ -122,17 +109,6 @@ export const updateProduct = async (
   setDisableBtn: React.Dispatch<SetStateAction<boolean>>,
   setProducts: React.Dispatch<SetStateAction<IAdminDashboard>>,
 ) => {
-  if (
-    !productObj.title ||
-    !productObj.price ||
-    productObj.star === undefined ||
-    images.length === 0 ||
-    !productObj.category?.id ||
-    !productObj.desc
-  ) {
-    return toast.error("Please fill all fields");
-  }
-
   try {
     setDisableBtn(true);
 
@@ -174,7 +150,7 @@ export const updateProduct = async (
 
     const finalProductObj = {
       ...productObj,
-      categoryId: productObj.category.id,
+      categoryId: productObj?.category?.id,
       imageCover,
       images: finalImages,
     };

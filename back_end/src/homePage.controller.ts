@@ -227,6 +227,7 @@ export class HomeController {
                     <li><a href="#categories">🏷️ Categories</a></li>
                     <li><a href="#cart">🛒 Cart</a></li>
                     <li><a href="#users">👤 Users</a></li>
+                    <li><a href="#orders">📋 Orders</a></li>
                     <li><a href="#admin">📊 Admin Dashboard</a></li>
                     <li><a href="#common">📄 Common & Errors</a></li>
                 </ul></nav>
@@ -340,6 +341,32 @@ export class HomeController {
                         <div class="endpoint"><div><span class="endpoint-method method-post">POST</span><span class="endpoint-path">/carts/:cartId</span><span class="badge">🔒 Auth required</span></div><div class="endpoint-desc">Add or remove a product from the cart (toggle). Updates user's <code>cartCounts</code>.</div><details class="details"><summary>Response</summary><pre><code>{ "data": true, "message": "Product liked successfully" }</code></pre></details></div>
                     </div>
                 </div>
+
+                 <!-- ORDERS -->
+                <div class="section" id="orders">
+                    <div class="section-header" onclick="toggleSection(this)">
+                        <span><i class="fas fa-clipboard-list"></i> Orders</span><i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="section-content">
+                        <div class="endpoint">
+                            <div><span class="endpoint-method method-get">GET</span><span class="endpoint-path">/orders/my-orders</span><span class="badge badge-auth">🔒 Auth required</span></div>
+                            <div class="endpoint-desc">Get all orders for the authenticated user.</div>
+                        </div>
+                        <div class="endpoint">
+                            <div><span class="endpoint-method method-get">GET</span><span class="endpoint-path">/orders/:orderId</span><span class="badge badge-auth">🔒 Auth required</span></div>
+                            <div class="endpoint-desc">Get a specific order (with items and product details).</div>
+                        </div>
+                        <div class="endpoint">
+                            <div><span class="endpoint-method method-post">POST</span><span class="endpoint-path">/orders</span><span class="badge badge-auth">🔒 Auth required</span></div>
+                            <div class="endpoint-desc">Create a new order. Clears user's cart and resets <code>cartCounts</code>.</div>
+                            <details class="details"><summary>Request body</summary><pre><code>{
+  "paymentMethod": "CASH", // or "ONLINE"
+  "items": [{ "productId": "uuid" }, { "productId": "uuid" }]
+}</code><button class="copy-btn" onclick="copyToClipboard(this)">Copy</button></pre></details>
+                        </div>
+                    </div>
+                </div>
+
 
                 <!-- ==================== USERS ==================== -->
                 <div class="section" id="users">

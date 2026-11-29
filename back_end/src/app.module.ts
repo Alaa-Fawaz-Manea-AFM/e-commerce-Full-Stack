@@ -11,6 +11,7 @@ import { ProductModule } from './product/product.module';
 import { AdminDashboardModule } from './admin-dashboard/admin-dashboard.module';
 import { CategoryModule } from './category/category.module';
 import { CartModule } from './cart/cart.module';
+import { OrdersModule } from './orders/orders.module';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { CartModule } from './cart/cart.module';
     CategoryModule,
     AdminDashboardModule,
     CartModule,
+    OrdersModule,
   ],
   controllers: [HomeController],
 

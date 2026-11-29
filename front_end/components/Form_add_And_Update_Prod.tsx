@@ -8,9 +8,7 @@ import { toast } from "react-toastify";
 import { IPartialProduct, IProduct } from "@/types";
 import Image from "next/image";
 import { useUserContextAdmin } from "@/context/AdminMyState";
-import AxiosClient from "@/lib/axios-client";
-import axios from "axios";
-import { updateProduct } from "@/constant/api";
+import { addProduct, updateProduct } from "@/constant/api";
 import { DataActions } from "@/actions/dataActions";
 
 const obj = {
@@ -71,6 +69,16 @@ const Form_add_And_Update_Prod = ({
 
   const handleSubmit = async (e: ChangeEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (
+      !productObj.title ||
+      !productObj.price ||
+      !productObj.star ||
+      images.length === 0 ||
+      !productObj.category?.id ||
+      !productObj.desc
+    )
+      return toast.error("Please fill all fields");
+
     if (title == "Update") {
       return await updateProduct(
         router,
@@ -80,97 +88,21 @@ const Form_add_And_Update_Prod = ({
         setProducts,
       );
     }
-    if (
-      !productObj.title ||
-      !productObj.price ||
-      !productObj.star ||
-      images.length === 0 ||
-      !productObj.category?.id ||
-      !productObj.desc
-    ) {
-      return toast.error("Please fill all fields");
-    }
-    setDisableBtn(true);
-    const imgFormData = new FormData();
-    imgFormData.append("folderName", "products");
-
-    const newImages = images.filter(
-      (image): image is File => image instanceof File,
+    await addProduct(
+      router,
+      images as File[],
+      productObj,
+      setDisableBtn,
+      setProducts,
+      setAdminCounts,
     );
-
-    if (newImages[0]) {
-      imgFormData.append("coverFileName", newImages[0].name);
-    }
-
-    newImages.forEach((file) => {
-      imgFormData.append("file", file);
-    });
-
-    const uploadRes = await axios.post("/api/fileupload", imgFormData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    });
-
-    if (uploadRes.status !== 200 || !uploadRes.data.images) {
-      throw new Error(uploadRes.data?.msg || "Failed to upload images");
-    }
-
-    const finalImages: string[] = uploadRes.data.images.map(
-      (img: { url: string }) => img.url,
-    );
-
-    const imageCover = finalImages.shift();
-
-    if (!imageCover) {
-      throw new Error("Cover image upload failed");
-    }
-
-    const finalProductObj = {
-      ...productObj,
-      categoryId: productObj.category.id,
-      imageCover,
-      images: finalImages,
-    };
-    const result = await DataActions(
-      "post",
-      "products",
-      undefined,
-      finalProductObj,
-    );
-    if (!result.success) {
-      toast.error(result.message);
-      setDisableBtn(false);
-      return;
-    }
-
-    setProducts((pre) => ({
-      ...pre,
-      products: [result.data, ...(pre?.products || [])].slice(0, 10),
-    }));
-
-    setAdminCounts((pre) => {
-      if (!pre) return pre;
-
-      return {
-        ...pre,
-        productCounts: pre.productCounts + 1,
-      };
-    });
-
-    toast.success(result.message);
-    router.push("/admin");
-    setDisableBtn(false);
   };
 
   useEffect(() => {
     const fetchUser = async () => {
-      try {
-        const { data } = await AxiosClient.get("categories");
-        setCategory(data?.data || []);
-      } catch {
-        setCategory([]);
-      }
+      const result = await DataActions("get", "categories");
+      if (!result.success) return;
+      setCategory(result?.data || []);
     };
 
     if (category.length > 0) return;

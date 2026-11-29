@@ -72,7 +72,7 @@ export interface IUsersAndMeta extends IMetaResponse {
 export type IPartialProduct = Partial<IProduct>;
 
 export type IOrderObj = {
-  PaymentId: string;
+  paymentId: string;
   Img: StaticImageData;
   Title: string;
   Price: string;
@@ -84,6 +84,29 @@ export type IOrderObj = {
   Email: string;
   Date: string;
 };
+
+export type IOrder = {
+  id: string;
+  createdAt: string;
+  user: {
+    id: string;
+    name: string;
+    email: string;
+  };
+  totalPrice: number;
+  paymentMethod: string;
+  status: string;
+  items: IOrderItem[];
+};
+
+export type IOrderItem = {
+  id: string;
+  product: IProduct;
+};
+
+export interface IOrderAndMeta extends IMetaResponse {
+  orders: IOrder[];
+}
 
 export type IForm = {
   name?: string;

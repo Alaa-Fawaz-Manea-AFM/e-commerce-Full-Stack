@@ -4,8 +4,8 @@ import { ISearchParams } from "@/types";
 import BtnPaginations from "./BtnPaginations";
 import { useUserContextAdmin } from "@/context/AdminMyState";
 import { useEffect } from "react";
-import AxiosClient from "@/lib/axios-client";
 import { formatDate } from "@/constant/api";
+import { DataActions } from "@/actions/dataActions";
 
 const AdminUsers = ({ page = 1 }: ISearchParams) => {
   const { users, setUsers } = useUserContextAdmin();
@@ -13,14 +13,15 @@ const AdminUsers = ({ page = 1 }: ISearchParams) => {
   useEffect(() => {
     const fetchUser = async () => {
       if (users?.meta?.page === page) return;
+      const result = await DataActions(
+        "get",
+        `admin-dashboard/users?page=${page}`,
+        undefined,
+        null,
+      );
+      if (!result.success) return;
 
-      try {
-        const apiUrl = `admin-dashboard/users?page=${page}`;
-        const { data } = await AxiosClient.get(apiUrl);
-        setUsers(data?.data);
-      } catch (error) {
-        console.error("Failed to fetch admin users:", error);
-      }
+      setUsers(result?.data);
     };
 
     fetchUser();

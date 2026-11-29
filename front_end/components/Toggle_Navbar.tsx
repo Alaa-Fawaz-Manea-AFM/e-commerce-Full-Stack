@@ -1,29 +1,32 @@
 "use client";
+
 import { IoMenuSharp } from "react-icons/io5";
 import { IoMdClose } from "react-icons/io";
-import { useState } from "react";
 import NavLink from "./NavLink";
 
-const Toggle_Navbar = () => {
-  const [toggle, setToggle] = useState(false);
+interface ToggleNavbarProps {
+  isOpen: boolean;
+  setIsOpen: (value: boolean) => void;
+}
 
-  const handleToggle = () => {
-    setToggle(!toggle);
-  };
-
+const Toggle_Navbar = ({ isOpen, setIsOpen }: ToggleNavbarProps) => {
   return (
-    <section className="flex text-lg sm:hidden relative cursor-pointer">
-      <span onClick={handleToggle}>
-        {toggle ? <IoMdClose size={30} /> : <IoMenuSharp size={30} />}
-      </span>
-      <div
-        onClick={handleToggle}
-        className={`${
-          !toggle ? "hidden" : ""
-        } sidebar absolute top-10 -left-5 mx-4 my-2 w-52 z-10 rounded-xl dark:bg-secondary bg-white p-5`}
+    <section className="flex text-lg sm:hidden relative">
+      <button
+        type="button"
+        onClick={() => setIsOpen(!isOpen)}
+        aria-label={isOpen ? "Close menu" : "Open menu"}
+        aria-expanded={isOpen}
+        className="cursor-pointer"
       >
-        <NavLink />
-      </div>
+        {isOpen ? <IoMdClose size={30} /> : <IoMenuSharp size={30} />}
+      </button>
+
+      {isOpen && (
+        <div className="sidebar absolute top-10 -left-5 mx-4 my-2 w-52 z-50 rounded-xl dark:bg-secondary bg-white p-5 shadow-lg">
+          <NavLink setIsOpen={setIsOpen} />
+        </div>
+      )}
     </section>
   );
 };

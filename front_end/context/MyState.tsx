@@ -38,8 +38,8 @@ const MyState = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     const fetchUser = async () => {
-      const data = await DataActions("get", "auth/me");
-      if (data.success) return setUser(data.data);
+      const result = await DataActions("get", "auth/me");
+      if (result.success) return setUser(result.data);
       return setUser(null);
     };
 

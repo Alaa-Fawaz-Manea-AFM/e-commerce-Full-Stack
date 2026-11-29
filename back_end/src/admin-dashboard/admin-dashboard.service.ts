@@ -9,17 +9,58 @@ export class AdminDashboardService {
   constructor(private readonly prisma: PrismaService) {}
 
   async findAllProductAndOrdersAndUsersCounts() {
-    const [productCounts, userCounts] = await Promise.all([
+    const [productCounts = 0, orderCounts = 0, userCounts] = await Promise.all([
       this.prisma.product.count(),
+      this.prisma.order.count(),
       this.prisma.user.count(),
     ]);
     return sendResponsive(
       {
         productCounts,
-        orderCounts: 0,
+        orderCounts,
         userCounts,
       },
       'Admin dashboard data fetched successfully',
+    );
+  }
+
+  async getAllOrders(page = 1, limit = 10) {
+    const skip = (page - 1) * limit;
+
+    const [orders, totalOrders] = await Promise.all([
+      this.prisma.order.findMany({
+        take: limit,
+        skip,
+        orderBy: {
+          createdAt: 'desc',
+        },
+        select: {
+          id: true,
+          status: true,
+          paymentMethod: true,
+          totalPrice: true,
+          createdAt: true,
+          user: {
+            select: {
+              id: true,
+              name: true,
+            },
+          },
+        },
+      }),
+
+      this.prisma.order.count(),
+    ]);
+
+    return sendResponsive(
+      {
+        meta: {
+          totalPages: Math.ceil(totalOrders / limit),
+          page,
+        },
+        orders,
+      },
+      'Get All Orders successfully',
     );
   }
 

@@ -36,43 +36,45 @@ const CategoryForm = ({
 
   const handleSubmit = async (e: ChangeEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!categoryName.trim()) return toast.error("Category name is required");
+    const trimmedName = categoryName.trim();
+
+    if (!trimmedName) return toast.error("Category name is required");
     setDisableBtn(true);
     setLoading(true);
     if (title === "Add") {
-      const data = await DataActions("post", "categories", undefined, {
-        category: categoryName,
+      const result = await DataActions("post", "categories", undefined, {
+        category: trimmedName,
       });
-      if (!data.success) {
-        toast.error(data.message);
+      if (!result.success) {
+        toast.error(result.message);
         setDisableBtn(false);
         setLoading(false);
         return;
       }
 
-      setCategories?.((prev) => [data?.data, ...prev]);
+      setCategories?.((prev) => [result?.data, ...prev]);
       toast.success("Add Category successfully");
       setCategoryName("");
     } else {
       if (!category) return toast.error("Category not found");
 
-      const data = await DataActions(
+      const result = await DataActions(
         "patch",
         `categories/${category.id}`,
         undefined,
         {
-          category: categoryName,
+          category: trimmedName,
         },
       );
-      if (!data.success) {
-        toast.error(data.message);
+      if (!result.success) {
+        toast.error(result.message);
         setDisableBtn(false);
         setLoading(false);
         return;
       }
       setCategories?.((prev) =>
         prev.map((c) =>
-          c.id === category.id ? { ...c, category: categoryName } : c,
+          c.id === category.id ? { ...c, category: trimmedName } : c,
         ),
       );
       toast.success("Update Category Successfully");

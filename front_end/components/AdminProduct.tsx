@@ -12,7 +12,6 @@ import Link from "next/link";
 import ComSearchAdmin from "./ComSearchAdmin";
 import { useUserContextAdmin } from "@/context/AdminMyState";
 import { useEffect } from "react";
-import AxiosClient from "@/lib/axios-client";
 import { formatDate } from "@/constant/api";
 import BtnEditAndDeleteProduct from "./BtnEditAndDeleteProduct";
 import { toast } from "react-toastify";
@@ -30,10 +29,10 @@ const AdminProduct = ({ page, search }: ISearchParams) => {
           ? `admin-dashboard/products?search=${search}&page=${page}`
           : `admin-dashboard/products?page=${page}`;
 
-        const data = await DataActions("get", apiUrl, undefined, null);
-        if (!data.success) return;
+        const result = await DataActions("get", apiUrl, undefined, null);
+        if (!result.success) return;
 
-        setProducts(data?.data);
+        setProducts(result?.data);
       } catch {
         throw Error;
       }
@@ -43,26 +42,23 @@ const AdminProduct = ({ page, search }: ISearchParams) => {
   }, [page, search]);
 
   const handleDeleteProduct = async (id: string) => {
-    try {
-      await AxiosClient.delete(`products/${id}`);
-      setProducts((pre: IAdminDashboard) => {
-        if (!pre) return pre;
-        return {
-          ...pre,
-          products: pre.products?.filter((prod) => prod.id !== id),
-        };
-      });
-      setAdminCounts((pre: IAdminDashboardCounts | null) => {
-        if (!pre) return pre;
-        return {
-          ...pre,
-          productCounts: pre.productCounts - 1,
-        };
-      });
-      toast.success("Product Deleted Successfully");
-    } catch {
-      toast.error("Product Deleted Failed");
-    }
+    const result = await DataActions("delete", `products/${id}`);
+    if (!result.success) return toast.error("Product Deleted Failed");
+    setProducts((pre: IAdminDashboard) => {
+      if (!pre) return pre;
+      return {
+        ...pre,
+        products: pre.products?.filter((prod) => prod.id !== id),
+      };
+    });
+    setAdminCounts((pre: IAdminDashboardCounts | null) => {
+      if (!pre) return pre;
+      return {
+        ...pre,
+        productCounts: pre.productCounts - 1,
+      };
+    });
+    toast.success("Product Deleted Successfully");
   };
 
   return (

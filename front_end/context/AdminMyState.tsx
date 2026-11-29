@@ -3,6 +3,7 @@ import {
   IAdminDashboard,
   IAdminDashboardCounts,
   ICategory,
+  IOrderAndMeta,
   IUsersAndMeta,
 } from "@/types";
 import {
@@ -22,6 +23,8 @@ export type IValue = {
   setProducts: Dispatch<SetStateAction<IAdminDashboard>>;
   AdminCounts: IAdminDashboardCounts | null;
   setAdminCounts: Dispatch<SetStateAction<IAdminDashboardCounts | null>>;
+  orders: IOrderAndMeta;
+  setOrders: Dispatch<SetStateAction<IOrderAndMeta>>;
 };
 
 const MyContext = createContext<IValue | null>(null);
@@ -49,6 +52,15 @@ const AdminMyState = ({ children }: { children: React.ReactNode }) => {
       page: 0,
     },
   });
+  const [orders, setOrders] = useState<IOrderAndMeta>({
+    orders: [],
+    meta: {
+      totalPages: 0,
+      limit: 0,
+      page: 0,
+    },
+  });
+
   const [products, setProducts] = useState<IAdminDashboard>({
     products: [],
     meta: {
@@ -67,6 +79,8 @@ const AdminMyState = ({ children }: { children: React.ReactNode }) => {
     setProducts,
     AdminCounts,
     setAdminCounts,
+    orders,
+    setOrders,
   };
   return <MyContext.Provider value={value}>{children}</MyContext.Provider>;
 };

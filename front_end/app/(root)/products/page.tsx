@@ -1,7 +1,6 @@
+import { DataActions } from "@/actions/dataActions";
 import { Filter, ProductDiv } from "@/components";
 import BtnPaginations from "@/components/BtnPaginations";
-import { useUserContext } from "@/context/MyState";
-import { AxiosServer } from "@/lib/axios-server";
 import { IProductAndMeta, ISearchParams } from "@/types";
 import { Metadata } from "next";
 
@@ -26,15 +25,15 @@ const AllProducts = async ({ searchParams }: IProps) => {
   const apiurl = `products?page=${page}${search ? `&search=${search}` : ""}${categoryId ? `&categoryId=${categoryId}` : ""}${minPrice || maxPrice ? `&minPrice=${minPrice}&maxPrice=${maxPrice}` : ""}`;
   let products: IProductAndMeta;
   try {
-    const { data } = await AxiosServer("get", apiurl);
-    products = data?.data;
+    const result = await DataActions("get", apiurl);
+    products = result?.data;
   } catch {
     throw new Error("Failed to fetch products");
   }
 
   return (
     <div className="mt-28">
-      <div className="w-[600px] max-ss:w-[85%] mx-auto">
+      <div className="w-150 max-ss:w-[85%] mx-auto">
         <Filter />
       </div>
 

@@ -15,9 +15,14 @@ const Comp_admin = ({ page, search }: ISearchParams) => {
   useEffect(() => {
     const fetchAdminDashboardCounts = async () => {
       if (AdminCounts !== null) return;
-      const data = await DataActions("get", "admin-dashboard", undefined, null);
-      if (!data.success) return;
-      setAdminCounts(data?.data);
+      const result = await DataActions(
+        "get",
+        "admin-dashboard",
+        undefined,
+        null,
+      );
+      if (!result.success) return;
+      setAdminCounts(result?.data);
     };
 
     fetchAdminDashboardCounts();
@@ -93,7 +98,7 @@ const Comp_admin = ({ page, search }: ISearchParams) => {
             <AdminProduct page={Number(page)} search={search!} />
           </TabPanel>
           <TabPanel>
-            <AdminOrders />
+            <AdminOrders page={Number(page)} />
           </TabPanel>
           <TabPanel>
             <AdminUsers page={Number(page)} />
