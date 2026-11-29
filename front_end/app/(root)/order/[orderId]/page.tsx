@@ -170,12 +170,6 @@ const OrderTrackingPage = async ({
               <div className="flex justify-between">
                 <p>Items Subtotal</p>
                 <span className="text-zinc-900 dark:text-white font-bold">
-                  ${order.totalPrice}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <p>Items Subtotal</p>
-                <span className="text-zinc-900 dark:text-white font-bold">
                   ${order.totalDiscount}
                 </span>
               </div>
