@@ -29,7 +29,7 @@ const ProductSlider = ({
         </div>
         {products.length > 0 ? (
           <Link
-            href={`/products/?search&category=${category.id}`}
+            href={`/products/?search&categoryId=${category.id}`}
             className="px-5 py-2 bg-custom-green hover:opacity-70 rounded-md block w-fit h-fit mx-auto"
           >
             More...
