@@ -4,8 +4,8 @@ A modern and scalable Full-Stack E-Commerce platform built with **Next.js** and 
 
 ## 🌐 Live Demo & Project Links
 
-- **Frontend Application:** [Visit NEXUS](https://e-commerce-full-stack-uebm.vercel.app/)
-- **Backend API:** [Backend Server](https://e-commerce-full-stack-steel.vercel.app/#cart)
+- **Frontend Application:** [Visit NEXUS](https://e-commerce-full-stack-o9lx.vercel.app/)
+- **Backend API:** [Backend Server](https://e-commerce-full-stack-steel.vercel.app/)
 
 ## ✨ Key Features
 
