@@ -114,7 +114,7 @@ const Filter = () => {
 
         if (!result.success) return;
 
-        setCategory(result.data?.data || []);
+        setCategory(result.data || []);
       } catch {
         setCategory([]);
       }
