@@ -36,9 +36,6 @@ A modern and scalable Full-Stack E-Commerce platform built with **Next.js** and 
 - PostgreSQL
 - Prisma ORM
 
-### Caching
-- Redis
-
 ### Deployment & Tools
 - Vercel
 - Git & GitHub

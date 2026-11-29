@@ -86,7 +86,12 @@ export class OrdersService {
       totalDiscount += Number(product.discount || 0);
     }
 
-    const finalTotal = Math.max(0, totalCalculatedPrice - totalDiscount);
+    totalCalculatedPrice = Number(totalCalculatedPrice.toFixed(2));
+    totalDiscount = Number(totalDiscount.toFixed(2));
+
+    const finalTotal = Number(
+      Math.max(0, totalCalculatedPrice - totalDiscount).toFixed(2),
+    );
 
     const newOrder = await this.prisma.$transaction(async (tx) => {
       const order = await tx.order.create({
