@@ -65,12 +65,14 @@ const Form_log_In_Up = ({ title, InputLog_In_Up }: IForm_log_In_Up) => {
   const handleSubmit = async (e: ChangeEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (!form.password || !form.email || (!form?.name && title === "Sign Up"))
+    if (
+      !form.password.trim() ||
+      !form.email.trim() ||
+      (!form?.name && title === "Sign Up")
+    )
       return toast.error("Please fill all fields");
-    if (title === "Sign Up" && fulfilledCount < 3) {
-      toast.error("Password must meet all requirements!");
-      return;
-    }
+    if (title === "Sign Up" && fulfilledCount < 3)
+      return toast.error("Password must meet all requirements!");
 
     setDisable(true);
 
@@ -173,16 +175,10 @@ const Form_log_In_Up = ({ title, InputLog_In_Up }: IForm_log_In_Up) => {
       ))}
 
       <button
-        disabled={
-          disable ||
-          title === "Log In" ||
-          (title === "Sign Up" && fulfilledCount < 3)
-        }
+        disabled={disable || (title === "Sign Up" && fulfilledCount < 3)}
         type="submit"
         className={`${
-          disable ||
-          title === "Log In" ||
-          (title === "Sign Up" && fulfilledCount < 3)
+          disable || (title === "Sign Up" && fulfilledCount < 3)
             ? "cursor-not-allowed opacity-50"
             : ""
         } hover:shadow-[inset_0_0_8px_rgb(250,245,255)] border-b-4 border-custom-green bg-dark-admin text-custom-green rounded-lg text-xl hover:shadow-custom-green text-center mb-2 w-full font-bold px-2 py-2 flex items-center gap-3 justify-center`}
