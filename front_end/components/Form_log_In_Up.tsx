@@ -173,10 +173,16 @@ const Form_log_In_Up = ({ title, InputLog_In_Up }: IForm_log_In_Up) => {
       ))}
 
       <button
-        disabled={disable || (title === "Sign Up" && fulfilledCount < 3)}
+        disabled={
+          disable ||
+          title === "Log In" ||
+          (title === "Sign Up" && fulfilledCount < 3)
+        }
         type="submit"
         className={`${
-          disable || (title === "Sign Up" && fulfilledCount < 3)
+          disable ||
+          title === "Log In" ||
+          (title === "Sign Up" && fulfilledCount < 3)
             ? "cursor-not-allowed opacity-50"
             : ""
         } hover:shadow-[inset_0_0_8px_rgb(250,245,255)] border-b-4 border-custom-green bg-dark-admin text-custom-green rounded-lg text-xl hover:shadow-custom-green text-center mb-2 w-full font-bold px-2 py-2 flex items-center gap-3 justify-center`}
