@@ -22,7 +22,7 @@ const LoginPage = () => (
       <section className="flex items-center">
         Do you want an account?
         <Link href="/sign-up" className="text-custom-red font-semibold ml-1">
-          Sign Up
+          {/* Sign Up */}
         </Link>
       </section>
     </div>
